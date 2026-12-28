@@ -1,5 +1,7 @@
-瞬录 Shunlu Recorder 1.0.0  ——  快速使用说明
+瞬录 Shunlu Recorder 1.1.0  ——  快速使用说明
 ================================================
+
+【Windows 版】
 
 1. 双击 ShunluRecorder.exe 打开程序（免安装，绿色单文件）。
 
@@ -32,3 +34,17 @@
 
 所有画面和声音只在本机处理，不上传任何服务器。
 完整说明与源码构建方法见 README.md。
+
+================================================
+【macOS 版】（macOS 13 Ventura 及以上，Apple Silicon / Intel）
+
+1. 从 Releases 下载 ShunluRecorder-vX.Y.Z-macOS-universal.zip，解压后把 ShunluRecorder.app 拖入“应用程序”。
+   首次打开请右键点击 App → 打开（ad-hoc 签名，未公证）。
+2. 首次启动后按提示到“系统设置 → 隐私与安全性 → 屏幕录制”中允许“瞬录”；
+   如果列表仍为空，请退出并重新打开 App，然后点击“重新检测”。
+3. 选择“显示器”或“应用窗口”，设置帧率 / 画质 / 输出分辨率；系统声音默认开启。
+4. 点击“开始录制”或按 F9（部分 Mac 键盘需按 fn + F9）开始；再次点击或按热键停止并保存。
+   默认保存位置为“影片/Shunlu”（~/Movies/Shunlu），右上角“录制文件夹”可在访达中打开。
+5. 热键可在设置中改为 F8 / F10 / F11；也可开启“开始录制时最小化窗口”。
+
+macOS 版使用 ScreenCaptureKit + VideoToolbox 硬件 H.264 + AAC，详细信息与构建方法见 macos/README.md。
