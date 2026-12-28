@@ -90,7 +90,9 @@ final class RecorderModel: ObservableObject {
         }
         ensureOutputFolder()
         GlobalHotKeyManager.shared.onHotKey = { [weak self] in
-            self?.toggleRecordingByHotKey()
+            Task { @MainActor in
+                self?.toggleRecordingByHotKey()
+            }
         }
     }
 
@@ -417,25 +419,32 @@ final class RecorderModel: ObservableObject {
         let rec = ScreenRecorder()
         recorder = rec
         rec.onStopped = { [weak self] result in
-            self?.handleRecordingStopped(result)
+            Task { @MainActor in
+                self?.handleRecordingStopped(result)
+            }
         }
         rec.start(configuration: config) { [weak self] result in
-            guard let self else { return }
-            switch result {
-            case .success:
-                self.phase = .recording
-                self.recordingStart = Date()
-                self.startTimer()
-                if self.minimizeOnStart {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                        NSApp.windows.first(where: { $0.isVisible && $0.canBecomeMain })?.miniaturize(nil)
-                    }
-                }
-            case .failure(let error):
-                self.phase = .idle
-                self.recorder = nil
-                self.setStatus(kind: 2, title: "无法开始录制", sub: self.friendlyMessage(error), duration: 10)
+            Task { @MainActor in
+                self?.handleStartResult(result)
             }
+        }
+    }
+
+    private func handleStartResult(_ result: Result<Void, Error>) {
+        switch result {
+        case .success:
+            phase = .recording
+            recordingStart = Date()
+            startTimer()
+            if minimizeOnStart {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                    NSApp.windows.first(where: { $0.isVisible && $0.canBecomeMain })?.miniaturize(nil)
+                }
+            }
+        case .failure(let error):
+            phase = .idle
+            recorder = nil
+            setStatus(kind: 2, title: "无法开始录制", sub: friendlyMessage(error), duration: 10)
         }
     }
 

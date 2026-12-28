@@ -73,8 +73,8 @@ final class ScreenRecorder: NSObject, SCStreamOutput, SCStreamDelegate {
         }
         assistant.sourceVideoFormat = try CMVideoFormatDescription(
             videoCodecType: .h264,
-            width: Int32(outW),
-            height: Int32(outH)
+            width: outW,
+            height: outH
         )
         guard var videoSettings = assistant.videoSettings else {
             throw RecorderError.writerFailed("视频编码预设为空")

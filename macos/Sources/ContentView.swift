@@ -296,7 +296,13 @@ struct BackButton: View {
 struct PageHeader<Trailing: View>: View {
     let title: String
     let subtitle: String
-    @ViewBuilder let trailing: () -> Trailing
+    let trailing: Trailing
+
+    init(title: String, subtitle: String, @ViewBuilder trailing: () -> Trailing) {
+        self.title = title
+        self.subtitle = subtitle
+        self.trailing = trailing()
+    }
 
     var body: some View {
         HStack(alignment: .top) {
@@ -305,7 +311,7 @@ struct PageHeader<Trailing: View>: View {
                 Text(subtitle).font(.system(size: 11.5)).foregroundColor(Theme.text2)
             }
             Spacer(minLength: 12)
-            trailing()
+            trailing
         }
     }
 }
@@ -759,17 +765,25 @@ struct ActionBarView: View {
 
     var body: some View {
         HStack(spacing: 13) {
-            statusIcon
-            VStack(alignment: .leading, spacing: 3) {
-                Text(statusTitle)
-                    .font(.system(size: model.phase == .recording ? 23 : 14, weight: .bold))
-                    .foregroundColor(Theme.text)
-                    .lineLimit(1)
-                Text(statusSubtitle)
-                    .font(.system(size: 11))
-                    .foregroundColor(Theme.text2)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
+            HStack(spacing: 13) {
+                statusIcon
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(statusTitle)
+                        .font(.system(size: model.phase == .recording ? 23 : 14, weight: .bold))
+                        .foregroundColor(Theme.text)
+                        .lineLimit(1)
+                    Text(statusSubtitle)
+                        .font(.system(size: 11))
+                        .foregroundColor(Theme.text2)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                }
+            }
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if model.phase == .idle, let url = model.statusURL {
+                    model.openOutputFolder(reveal: url)
+                }
             }
             Spacer(minLength: 8)
             RecordActionButton()
@@ -787,47 +801,36 @@ struct ActionBarView: View {
                 )
         )
         .overlay(RoundedRectangle(cornerRadius: 17, style: .continuous).strokeBorder(Color(hex: 0x24374D), lineWidth: 1))
-        .contentShape(Rectangle())
-        .onTapGesture {
-            if model.phase == .idle, let url = model.statusURL {
-                model.openOutputFolder(reveal: url)
+    }
+
+    private var statusStyle: (color: Color, symbol: String) {
+        switch model.phase {
+        case .starting, .stopping:
+            return (Theme.yellow, "clock")
+        case .recording:
+            return (Theme.accent, "stop.fill")
+        case .idle:
+            switch model.statusKind {
+            case 1:
+                return (Theme.green, "checkmark")
+            case 2:
+                return (Theme.red, "exclamationmark")
+            case 3:
+                return (Color(hex: 0x7FB8FF), "info")
+            default:
+                return (Theme.green, "checkmark")
             }
         }
     }
 
-    @ViewBuilder
     private var statusIcon: some View {
-        let color: Color
-        let symbol: String
-        switch model.phase {
-        case .starting, .stopping:
-            color = Theme.yellow
-            symbol = "clock"
-        case .recording:
-            color = Theme.accent
-            symbol = "stop.fill"
-        case .idle:
-            switch model.statusKind {
-            case 1:
-                color = Theme.green
-                symbol = "checkmark"
-            case 2:
-                color = Theme.red
-                symbol = "exclamationmark"
-            case 3:
-                color = Color(hex: 0x7FB8FF)
-                symbol = "info"
-            default:
-                color = Theme.green
-                symbol = "checkmark"
-            }
-        }
-        ZStack {
-            Circle().fill(color.opacity(0.15)).frame(width: 38, height: 38)
+        let style = statusStyle
+        return ZStack {
+            Circle().fill(style.color.opacity(0.15)).frame(width: 38, height: 38)
             if model.phase == .recording {
-                Circle().stroke(color.opacity(0.45), lineWidth: 1.5).frame(width: 38, height: 38)
+                Circle().stroke(style.color.opacity(0.45), lineWidth: 1.5).frame(width: 38, height: 38)
             }
-            Image(systemName: symbol).font(.system(size: 13, weight: .bold)).foregroundColor(color)
+            Image(systemName: style.symbol).font(.system(size: 13, weight: .bold)).foregroundColor(style.color)
         }
     }
 

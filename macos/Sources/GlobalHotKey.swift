@@ -1,5 +1,5 @@
 import Foundation
-import Carbon
+import Carbon.HIToolbox
 
 /// System-wide function-key hotkey (F8–F11) using Carbon's RegisterEventHotKey.
 /// This does not require Accessibility/Input Monitoring permission.
