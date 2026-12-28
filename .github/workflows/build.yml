@@ -1,0 +1,48 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build with MSVC and Windows SDK
+        shell: pwsh
+        run: ./build.ps1 -Clean
+
+      - name: Verify diagnostics and offscreen UI rendering
+        shell: pwsh
+        run: |
+          $exe = Join-Path $PWD 'dist/ShunluRecorder/ShunluRecorder.exe'
+          $tmp = Join-Path $env:RUNNER_TEMP 'shunlu-ci'
+          New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+
+          $p = Start-Process -FilePath $exe -ArgumentList @('--diagnose', (Join-Path $tmp 'diagnose.json')) -PassThru -Wait -WindowStyle Hidden
+          if ($p.ExitCode -ne 0) { throw "diagnose failed with exit code $($p.ExitCode)" }
+          $diag = Get-Content (Join-Path $tmp 'diagnose.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+          Write-Host "WGC supported: $($diag.wgcSupported); hardware encoder: '$($diag.hardwareEncoder)'; audio endpoint: $($diag.audioOk)"
+
+          foreach ($page in 'record', 'settings') {
+            $png = Join-Path $tmp "ui_$page.png"
+            $p = Start-Process -FilePath $exe -ArgumentList @('--screenshot', $png, $page, '1.25') -PassThru -Wait -WindowStyle Hidden
+            if ($p.ExitCode -ne 0 -or -not (Test-Path $png)) { throw "screenshot '$page' failed" }
+          }
+          Get-ChildItem $tmp | Select-Object Name, Length | Format-Table -AutoSize
+
+      - name: Upload portable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShunluRecorder-win64
+          path: dist/ShunluRecorder
+          if-no-files-found: error

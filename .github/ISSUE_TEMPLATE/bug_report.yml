@@ -1,0 +1,82 @@
+name: Bug 报告
+description: 报告崩溃、录制失败、音画不同步或其他异常行为
+title: '[Bug] '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈！提交前请先搜索现有 Issue，并删除日志或截图中的个人隐私。
+        请不要上传包含他人画面、聊天内容或账号信息的录屏文件。
+  - type: input
+    id: version
+    attributes:
+      label: 瞬录版本
+      placeholder: '例如 1.0.0'
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows 版本与显卡驱动
+      placeholder: '例如 Windows 11 24H2 (26100.x)，RTX 4060 Laptop，驱动 32.0.16.xxxx'
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: 运行环境
+      options:
+        - 本地物理机桌面
+        - 远程桌面 (RDP)
+        - 虚拟机 / 云电脑 / 虚拟显示器
+        - 其他（请在补充说明中注明）
+    validations:
+      required: true
+  - type: dropdown
+    id: target
+    attributes:
+      label: 捕获目标
+      options:
+        - 显示器
+        - 应用窗口
+        - 两者都出现
+    validations:
+      required: true
+  - type: input
+    id: settings
+    attributes:
+      label: 录制设置
+      placeholder: '例如 1920×1200、120 FPS、极致、1080p 档、系统声音开启'
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开……
+        2. 选择……
+        3. 点击开始录制……
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果与错误信息
+      placeholder: '请粘贴界面错误提示、--diagnose 输出（可删去设备名）或 SHUNLU_LOG 日志片段。'
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息
+      description: 是否稳定复现、是否只在使用特定编码器/分辨率时出现、是否尝试过其他后端或参数。
+    validations:
+      required: false
