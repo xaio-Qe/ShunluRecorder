@@ -5,10 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform: Windows 10/11 x64](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6.svg)](#)
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C.svg)](#)
-
-<!-- 推送到 GitHub 后，可以把下面一行取消注释，并将 OWNER/REPO 换成你的用户名和仓库名：
-[![Build](https://github.com/OWNER/REPO/actions/workflows/build.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/build.yml)
--->
+[![Build](https://github.com/xaio-Qe/ShunluRecorder/actions/workflows/build.yml/badge.svg)](https://github.com/xaio-Qe/ShunluRecorder/actions/workflows/build.yml)
 
 ![瞬录录制界面](assets/ui_record.png)
 
