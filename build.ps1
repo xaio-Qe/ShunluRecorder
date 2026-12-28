@@ -99,6 +99,10 @@ foreach ($doc in 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md') {
         Copy-Item (Join-Path $root $doc) (Join-Path $dist $doc) -Force
     }
 }
+if (Test-Path (Join-Path $root 'macos\README.md')) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $dist 'macos') | Out-Null
+    Copy-Item (Join-Path $root 'macos\README.md') (Join-Path $dist 'macos\README.md') -Force
+}
 if (Test-Path (Join-Path $root 'QUICKSTART.txt')) {
     Copy-Item (Join-Path $root 'QUICKSTART.txt') (Join-Path $dist 'QUICKSTART.txt') -Force
 }
