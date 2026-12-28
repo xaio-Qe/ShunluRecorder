@@ -46,3 +46,34 @@ jobs:
           name: ShunluRecorder-win64
           path: dist/ShunluRecorder
           if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Build universal macOS app (arm64 + x86_64)
+        shell: bash
+        run: bash macos/build.sh
+
+      - name: Verify app bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP="macos/dist/ShunluRecorder.app"
+          plutil -lint "$APP/Contents/Info.plist"
+          test -x "$APP/Contents/MacOS/ShunluRecorder"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          lipo -info "$APP/Contents/MacOS/ShunluRecorder" | tee /tmp/shunlu-lipo.txt
+          grep -q "arm64" /tmp/shunlu-lipo.txt
+          grep -q "x86_64" /tmp/shunlu-lipo.txt
+          ls -lh "$APP/Contents/MacOS" "$APP/Contents/Resources"
+
+      - name: Upload macOS build
+        uses: actions/upload-artifact@v7
+        with:
+          name: ShunluRecorder-macOS-universal
+          path: macos/dist/ShunluRecorder-macOS-universal.zip
+          if-no-files-found: error

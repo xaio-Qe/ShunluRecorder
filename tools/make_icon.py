@@ -55,7 +55,8 @@ def main():
     assets.mkdir(exist_ok=True)
     master.save(assets / "logo_256.png")
     master.save(src / "app.ico", format="ICO", sizes=[(s, s) for s in sizes])
-    print("wrote", src / "app.ico", "and", assets / "logo_256.png")
+    render(1024).save(assets / "logo_1024.png")
+    print("wrote", src / "app.ico", "and", assets / "logo_256.png", "and", assets / "logo_1024.png")
 
 
 if __name__ == "__main__":
