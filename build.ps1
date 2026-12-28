@@ -94,15 +94,6 @@ if (Test-Path (Join-Path $root 'README.md')) {
 if (Test-Path (Join-Path $root 'LICENSE')) {
     Copy-Item (Join-Path $root 'LICENSE') (Join-Path $dist 'LICENSE') -Force
 }
-foreach ($doc in 'CHANGELOG.md', 'CONTRIBUTING.md', 'SECURITY.md') {
-    if (Test-Path (Join-Path $root $doc)) {
-        Copy-Item (Join-Path $root $doc) (Join-Path $dist $doc) -Force
-    }
-}
-if (Test-Path (Join-Path $root 'macos\README.md')) {
-    New-Item -ItemType Directory -Force -Path (Join-Path $dist 'macos') | Out-Null
-    Copy-Item (Join-Path $root 'macos\README.md') (Join-Path $dist 'macos\README.md') -Force
-}
 if (Test-Path (Join-Path $root 'QUICKSTART.txt')) {
     Copy-Item (Join-Path $root 'QUICKSTART.txt') (Join-Path $dist 'QUICKSTART.txt') -Force
 }
@@ -111,7 +102,6 @@ if (Test-Path (Join-Path $root 'assets')) {
     Copy-Item (Join-Path $root 'assets\ui_record.png') (Join-Path $dist 'assets\ui_record.png') -Force -ErrorAction SilentlyContinue
     Copy-Item (Join-Path $root 'assets\ui_settings.png') (Join-Path $dist 'assets\ui_settings.png') -Force -ErrorAction SilentlyContinue
     Copy-Item (Join-Path $root 'assets\logo_256.png') (Join-Path $dist 'assets\logo_256.png') -Force -ErrorAction SilentlyContinue
-    Copy-Item (Join-Path $root 'assets\logo_1024.png') (Join-Path $dist 'assets\logo_1024.png') -Force -ErrorAction SilentlyContinue
 }
 $exe = Join-Path $dist 'ShunluRecorder.exe'
 if (-not (Test-Path $exe)) { throw "Build output missing: $exe" }

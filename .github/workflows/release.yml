@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 jobs:
-  windows:
+  release:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -27,58 +27,12 @@ jobs:
           $zip = "ShunluRecorder-$tag-win64.zip"
           if (Test-Path $zip) { Remove-Item $zip -Force }
           Compress-Archive -Path 'dist/ShunluRecorder' -DestinationPath $zip -CompressionLevel Optimal
+          "RELEASE_ZIP=$zip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           Get-Item $zip | Select-Object Name, Length
 
-      - name: Upload Windows zip
-        uses: actions/upload-artifact@v7
-        with:
-          name: windows-zip
-          path: ShunluRecorder-${{ github.ref_name }}-win64.zip
-          if-no-files-found: error
-
-  macos:
-    runs-on: macos-15
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Build universal macOS app
-        shell: bash
-        run: bash macos/build.sh
-
-      - name: Rename macOS zip for this release
-        shell: bash
-        run: |
-          set -euo pipefail
-          cp "macos/dist/ShunluRecorder-macOS-universal.zip" "ShunluRecorder-${GITHUB_REF_NAME}-macOS-universal.zip"
-          ls -lh "ShunluRecorder-${GITHUB_REF_NAME}-macOS-universal.zip"
-
-      - name: Upload macOS zip
-        uses: actions/upload-artifact@v7
-        with:
-          name: macos-zip
-          path: ShunluRecorder-${{ github.ref_name }}-macOS-universal.zip
-          if-no-files-found: error
-
-  publish:
-    needs: [windows, macos]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Download release archives
-        uses: actions/download-artifact@v8
-        with:
-          path: dist
-
       - name: Create GitHub Release
-        shell: bash
+        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          find dist -name '*.zip' -print
-          gh release create "$GITHUB_REF_NAME" \
-            dist/windows-zip/*.zip dist/macos-zip/*.zip \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "瞬录 $GITHUB_REF_NAME" \
-            --generate-notes
+          gh release create $env:GITHUB_REF_NAME $env:RELEASE_ZIP --title "瞬录 $env:GITHUB_REF_NAME" --generate-notes

@@ -1237,7 +1237,7 @@ void App::PaintSidebar(Graphics& g) {
     T(g, title, 44, 596, 122, 18, 11, Col(0xE8EFF7), true);
     T(g, sub, 30, 618, 138, 16, 9.2f, Col(0x7C8EA4));
 
-    T(g, L"v1.1.0  ·  Windows", 24, 651, 150, 16, 9.2f, Col(0x5D6E84));
+    T(g, L"v1.0.0  ·  Windows", 24, 651, 150, 16, 9.2f, Col(0x5D6E84));
 }
 
 void App::PaintRecordPage(Graphics& g) {
