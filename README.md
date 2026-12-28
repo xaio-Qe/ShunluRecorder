@@ -1,15 +1,16 @@
 # 瞬录 Shunlu Recorder
 
-**高性能、低占用的 Windows 游戏录制工具。** 画面优先使用 Windows Graphics Capture（WGC），在 GPU 上完成缩放与 BGRA → NV12 转换，再由硬件 H.264 编码器编码；系统声音通过 WASAPI 回环捕获，最终封装为标准 MP4（H.264 + AAC）。绿色单文件，无需安装运行库或第三方组件。
+**高性能、低占用的 Windows / macOS 游戏录制工具。** Windows 版优先使用 Windows Graphics Capture（WGC），在 GPU 上完成缩放与 BGRA → NV12 转换，再由硬件 H.264 编码器编码；系统声音通过 WASAPI 回环捕获。macOS 版使用原生 Swift / SwiftUI，基于 ScreenCaptureKit 与 VideoToolbox。两个平台都输出标准 MP4（H.264 + AAC），系统声音开箱即录。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform: Windows 10/11 x64](https://img.shields.io/badge/Platform-Windows%2010%2F11%20x64-0078D6.svg)](#)
+[![Platform: macOS 13+](https://img.shields.io/badge/Platform-macOS%2013%2B%20Universal-111111.svg)](#)
 [![C++20](https://img.shields.io/badge/C%2B%2B-20-00599C.svg)](#)
 [![Build](https://github.com/xaio-Qe/ShunluRecorder/actions/workflows/build.yml/badge.svg)](https://github.com/xaio-Qe/ShunluRecorder/actions/workflows/build.yml)
 
 ![瞬录录制界面](assets/ui_record.png)
 
-## 功能一览
+## 功能一览（Windows 版）
 
 | 模块 | 说明 |
 | --- | --- |
@@ -26,11 +27,30 @@
 
 > 截图中的硬件编码器为测试机检测结果；实际以本机 Media Foundation 可用编码器为准。
 
+## macOS 版
+
+仓库包含独立的原生 macOS 版，位于 [`macos/`](macos/README.md)，与 Windows 版保持相同的界面结构和操作习惯：
+
+- **采集**：ScreenCaptureKit 捕获显示器或单个应用窗口（GPU 纹理流），同时捕获系统音频；不需要安装虚拟声卡。
+- **编码**：AVAssetWriter + VideoToolbox 硬件 H.264 High Profile（4–120 Mbps），AAC 256 kbps，输出 MP4；最高 4096×2304。
+- **规格**：30 / 60 / 90 / 120 / 144 / 165 / 240 FPS 目标帧率；原始 / 4K / 2K / 1080p / 720p 输出分辨率（保持宽高比与偶数尺寸）。
+- **操控**：深色中文 SwiftUI 界面；F8–F11 全局热键（Carbon `RegisterEventHotKey`，默认 F9）；开始录制时最小化；捕获鼠标指针开关；保存文件夹选择。
+- **分发**：Apple Silicon + Intel 通用二进制（GitHub Actions macOS runner 交叉编译 + `lipo`），最低 macOS 13 Ventura；CI 中 ad-hoc 签名。
+
+从 Releases 下载 `ShunluRecorder-vX.Y.Z-macOS-universal.zip`，解压后将 `ShunluRecorder.app` 拖入“应用程序”。由于没有 Developer ID 公证，首次打开请在访达中 **右键 → 打开**；随后按提示在“系统设置 → 隐私与安全性 → 屏幕录制”中授权（详见 [macos/README.md](macos/README.md)）。
+
+macOS 版构建（需要 Xcode Command Line Tools）：
+
+```bash
+bash macos/build.sh
+```
+
 ## 下载
 
-- **绿色版压缩包**：前往仓库的 **Releases** 页面下载最新 `ShunluRecorder-vX.Y.Z-win64.zip`。推送 `v*` 标签后，Release 工作流会自动在 Windows runner 上构建并发布它。
-- **自己构建**：按[从源码构建](#从源码构建)操作，产物为 `dist\ShunluRecorder\ShunluRecorder.exe`。
-- GitHub Actions 的每次构建也会把绿色版目录作为 `ShunluRecorder-win64` artifact 上传，可在对应工作流运行页面下载。
+- **Windows 绿色版**：前往仓库的 **Releases** 页面下载最新 `ShunluRecorder-vX.Y.Z-win64.zip`。
+- **macOS 通用版**：下载 `ShunluRecorder-vX.Y.Z-macOS-universal.zip`（Apple Silicon / Intel，macOS 13+）。
+- **自己构建**：Windows 见[从源码构建](#从源码构建)，macOS 运行 `bash macos/build.sh`。
+- GitHub Actions 的每次构建也会上传 `ShunluRecorder-win64` 与 `ShunluRecorder-macOS-universal` artifact，可在对应工作流运行页面下载。
 
 ## 快速开始
 
@@ -155,14 +175,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Clean
 
 ### 持续集成与发布
 
-- `.github/workflows/build.yml`：在 `main` 分支推送、Pull Request 和手动触发时，于 `windows-latest` 上执行干净构建，验证 `--diagnose` 与离屏界面渲染，并上传绿色版 artifact。
-- `.github/workflows/release.yml`：推送形如 `v1.0.0` 的标签时自动构建、打包 `ShunluRecorder-v1.0.0-win64.zip` 并创建 GitHub Release。
+- `.github/workflows/build.yml`：在 `main` 分支推送、Pull Request 和手动触发时，并行执行两个任务：
+  - `build`（`windows-latest`）：MSVC 干净构建，验证 `--diagnose` 与离屏界面渲染，上传 Windows 绿色版 artifact；
+  - `macos`（`macos-26-intel`）：`bash macos/build.sh` 交叉编译 arm64 + x86_64 通用二进制，校验 Info.plist、ad-hoc 签名与 `lipo` 架构，上传 macOS 通用版 artifact。
+- `.github/workflows/release.yml`：推送形如 `v1.1.0` 的标签时并行构建 Windows 与 macOS 压缩包，由统一的 `publish` 任务创建 GitHub Release 并附上 `ShunluRecorder-v1.1.0-win64.zip` 与 `ShunluRecorder-v1.1.0-macOS-universal.zip`。
 
 发布新版本只需：
 
 ```powershell
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
 ## 目录结构
@@ -178,6 +200,7 @@ GameRecorder/
 │  ├─ util.cpp/.h        格式化、路径、Shell、调试日志
 │  └─ app.rc / app.manifest / app.ico / resource.h
 ├─ assets/               图标、界面截图
+├─ macos/                原生 macOS 版（Swift / SwiftUI、Info.plist、build.sh、说明）
 ├─ tools/                图标生成脚本、动画测试窗口源码
 ├─ tests/                冒烟验证脚本
 ├─ .github/              构建/发布工作流、Issue 与 PR 模板
@@ -191,7 +214,7 @@ GameRecorder/
 └─ dist/ShunluRecorder/  本地构建产物（已在 .gitignore 中忽略）
 ```
 
-## 实测记录（本机）
+## Windows 实测记录（本机）
 
 测试环境：Windows 11 Build 26300、NVIDIA GeForce RTX 4060 Laptop GPU、1920×1200 @ 165 Hz 虚拟/远程桌面。由于 WGC 被会话策略拒绝，以下均使用 DXGI 回退后端，硬件编码器为 `NVIDIA H.264 Encoder MFT`。
 
