@@ -437,7 +437,8 @@ final class RecorderModel: ObservableObject {
             recordingStart = Date()
             startTimer()
             if minimizeOnStart {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 250_000_000)
                     NSApp.windows.first(where: { $0.isVisible })?.miniaturize(nil)
                 }
             }
