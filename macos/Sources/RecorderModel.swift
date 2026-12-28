@@ -438,7 +438,7 @@ final class RecorderModel: ObservableObject {
             startTimer()
             if minimizeOnStart {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                    NSApp.windows.first(where: { $0.isVisible && $0.canBecomeMain })?.miniaturize(nil)
+                    NSApp.windows.first(where: { $0.isVisible })?.miniaturize(nil)
                 }
             }
         case .failure(let error):

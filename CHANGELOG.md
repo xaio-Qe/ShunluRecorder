@@ -11,7 +11,7 @@
 
 ### 构建与发布
 
-- Build 工作流新增 `macos` 任务：在 `macos-26-intel` runner 上交叉编译通用二进制、校验 Info.plist、ad-hoc 签名与 `lipo` 架构。
+- Build 工作流新增 `macos` 任务：在 GitHub Actions macOS runner 上交叉编译通用二进制、校验 Info.plist、ad-hoc 签名与 `lipo` 架构。
 - Release 工作流改为 Windows + macOS + 统一发布三个任务；推送 `v*` 标签时同时发布 `ShunluRecorder-vX.Y.Z-win64.zip` 与 `ShunluRecorder-vX.Y.Z-macOS-universal.zip`。
 - Windows 可执行文件、清单与界面版本号更新为 1.1.0；功能与 1.0.0 保持一致。
 

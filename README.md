@@ -52,7 +52,7 @@ bash macos/build.sh
 - **自己构建**：Windows 见[从源码构建](#从源码构建)，macOS 运行 `bash macos/build.sh`。
 - GitHub Actions 的每次构建也会上传 `ShunluRecorder-win64` 与 `ShunluRecorder-macOS-universal` artifact，可在对应工作流运行页面下载。
 
-## 快速开始
+## 快速开始（Windows 版）
 
 1. 运行 `ShunluRecorder.exe`（Releases 中的绿色版，或本地构建的 `dist\ShunluRecorder\ShunluRecorder.exe`）。
 2. 在“录制画面”中选择 **显示器** 或 **应用窗口**。
@@ -154,6 +154,8 @@ MP4（H.264 + AAC 256k）
 
 ## 从源码构建
 
+以下为 Windows 版构建步骤；macOS 版请使用上文 `bash macos/build.sh`（详见 [macos/README.md](macos/README.md)）。
+
 环境要求：
 
 - Windows 10 1903+ / Windows 11 x64
@@ -177,7 +179,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -Clean
 
 - `.github/workflows/build.yml`：在 `main` 分支推送、Pull Request 和手动触发时，并行执行两个任务：
   - `build`（`windows-latest`）：MSVC 干净构建，验证 `--diagnose` 与离屏界面渲染，上传 Windows 绿色版 artifact；
-  - `macos`（`macos-26-intel`）：`bash macos/build.sh` 交叉编译 arm64 + x86_64 通用二进制，校验 Info.plist、ad-hoc 签名与 `lipo` 架构，上传 macOS 通用版 artifact。
+  - `macos`（GitHub Actions macOS runner）：`bash macos/build.sh` 交叉编译 arm64 + x86_64 通用二进制，校验 Info.plist、ad-hoc 签名与 `lipo` 架构，上传 macOS 通用版 artifact。
 - `.github/workflows/release.yml`：推送形如 `v1.1.0` 的标签时并行构建 Windows 与 macOS 压缩包，由统一的 `publish` 任务创建 GitHub Release 并附上 `ShunluRecorder-v1.1.0-win64.zip` 与 `ShunluRecorder-v1.1.0-macOS-universal.zip`。
 
 发布新版本只需：
